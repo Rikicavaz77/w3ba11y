@@ -437,7 +437,7 @@ class KeywordView {
     this._colorInputs = settingsContainer.querySelectorAll('.keywords__color-selector__input');
   }
 
-  handleTabFooterRendering(tabContainer, ariaLabel, maxHeightThreshold = 240) {
+  handleTabFooterRendering(tabContainer, ariaLabel, maxHeightThreshold = 220) {
     if (!tabContainer) return;
 
     const content = tabContainer.querySelector('.keywords__tab-content');

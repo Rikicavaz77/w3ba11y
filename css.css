@@ -598,7 +598,7 @@ pre {
 }
 
 .tab.collapsed .keywords__tab-content {
-  max-height: 180px;
+  max-height: 160px;
   overflow: clip;
   -webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
