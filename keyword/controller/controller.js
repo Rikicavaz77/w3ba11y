@@ -481,17 +481,6 @@ class KeywordController {
     this.view.tabButtons.forEach(button => {
       button.addEventListener('click', () => this.eventHandlers.changeTab(button));
     });
-
-    this.view.resizeTabButtons.forEach(button => {
-      button.addEventListener('click', () => {
-        const tab = button.closest('.tab');
-        if (!tab) return;
-
-        const isCollapsed = tab.classList.toggle('collapsed');
-        
-        button.setAttribute('aria-expanded', !isCollapsed);
-      });
-    });
   }
 
   setupTooltipListeners() {
@@ -567,6 +556,23 @@ class KeywordController {
         const button = target.closest(selector);
         if (button) fn(button, target);
       };
+
+      handle('.keywords__resize-tab-button', (button, _) => {
+        const tabContainer = button.closest('.tab');
+        if (!tabContainer) return;
+
+        const isCollapsed = tabContainer.classList.toggle('collapsed');
+        
+        button.setAttribute('aria-expanded', !isCollapsed);
+
+        if (isCollapsed) {
+          const sidebar = tabContainer.closest('aside');
+
+          if (sidebar) {
+            sidebar.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+          }
+        }
+      });
 
       handle('.keyword-button--highlight', (button, target) => {
         let keywordItem;
