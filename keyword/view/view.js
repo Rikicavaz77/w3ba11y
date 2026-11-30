@@ -287,7 +287,7 @@ class KeywordView {
           <div class="keywords__overview-item__body">
             <p class="keywords__overview-item__body__content">
               ${typeof value === 'string'
-                ? (value ? Utils.escapeHTML(value) : 'Missing')
+                ? (value ? value : 'Missing')
                 : (value || value === 0 ? value : 'Missing')
               }
             </p>
@@ -317,7 +317,7 @@ class KeywordView {
           ${this._renderOverviewItem({
             title: 'Meta Keywords',
             tooltip: `Google no longer uses meta keywords as a ranking factor. However, including them can be useful for compatibility or documentation reasons.`,
-            value: overviewInfo.metaKeywordsTagContent?.trim() ?? '', 
+            value: overviewInfo.metaKeywordsTagContent?.trim() ? this.highlightMetaKeywords(overviewInfo) : '', 
             iconSvg: `
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="keywords__overview-icon keywords__icon--small" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25Z" />
@@ -328,7 +328,7 @@ class KeywordView {
           ${this._renderOverviewItem({
             title: 'Lang',
             tooltip: `The language specified in the html tag.`,
-            value: overviewInfo.lang?.trim() ?? '',
+            value: Utils.escapeHTML(overviewInfo.lang?.trim()) ?? '',
             iconSvg: `
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="keywords__overview-icon keywords__icon--small" aria-hidden="true">
                 <path fill-rule="evenodd" d="M9 2.25a.75.75 0 0 1 .75.75v1.506a49.384 49.384 0 0 1 5.343.371.75.75 0 1 1-.186 1.489c-.66-.083-1.323-.151-1.99-.206a18.67 18.67 0 0 1-2.97 6.323c.318.384.65.753 1 1.107a.75.75 0 0 1-1.07 1.052A18.902 18.902 0 0 1 9 13.687a18.823 18.823 0 0 1-5.656 4.482.75.75 0 0 1-.688-1.333 17.323 17.323 0 0 0 5.396-4.353A18.72 18.72 0 0 1 5.89 8.598a.75.75 0 0 1 1.388-.568A17.21 17.21 0 0 0 9 11.224a17.168 17.168 0 0 0 2.391-5.165 48.04 48.04 0 0 0-8.298.307.75.75 0 0 1-.186-1.489 49.159 49.159 0 0 1 5.343-.371V3A.75.75 0 0 1 9 2.25ZM15.75 9a.75.75 0 0 1 .68.433l5.25 11.25a.75.75 0 1 1-1.36.634l-1.198-2.567h-6.744l-1.198 2.567a.75.75 0 0 1-1.36-.634l5.25-11.25A.75.75 0 0 1 15.75 9Zm-2.672 8.25h5.344l-2.672-5.726-2.672 5.726Z" clip-rule="evenodd" />
@@ -362,7 +362,7 @@ class KeywordView {
           ${this._renderOverviewItem({
             title: 'Meta Description',
             tooltip: `A brief summary of the web page. Recommended length: 150–160 characters.`,
-            value: overviewInfo.metaDescriptionTagContent?.trim() ?? '', 
+            value: Utils.escapeHTML(overviewInfo.metaDescriptionTagContent?.trim()) ?? '', 
             iconSvg: `
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="keywords__overview-icon keywords__icon--small" aria-hidden="true">
                 <path fill-rule="evenodd" d="M3 6.75A.75.75 0 0 1 3.75 6h16.5a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 6.75ZM3 12a.75.75 0 0 1 .75-.75H12a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 12Zm0 5.25a.75.75 0 0 1 .75-.75h16.5a.75.75 0 0 1 0 1.5H3.75a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" />
@@ -378,6 +378,34 @@ class KeywordView {
       overviewContainer,
       'Toggle overview content'
     );
+  }
+
+  highlightMetaKeywords(overviewInfo) {
+    const escapedKeywords = Utils.escapeHTML(overviewInfo.metaKeywordsTagContent);
+    const metaKeywords = escapedKeywords
+      .split(',')
+      .map(k => k.trim())
+      .filter(k => k.length > 0);
+
+    const metaDescription = overviewInfo.metaDescriptionTagContent.trim();
+    let contentHTML = '';
+
+    metaKeywords.forEach((k, index, arr) => {
+      const escapedKeyword = k.replace(/[.*+?^{}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`\\b${escapedKeyword}\\b`, 'i');
+      
+      if (regex.test(metaDescription)) {
+        contentHTML += `<span class="highlighted-meta-keywords">${k}</span>`;
+      } else {
+        contentHTML += k;
+      }
+
+      if (index !== arr.length - 1) {
+        contentHTML += ', ';
+      }
+    }); 
+
+    return contentHTML;
   }
 
   renderKeywordSettings(colorMap) {

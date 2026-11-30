@@ -584,6 +584,11 @@ pre {
   padding: 0 0.5rem;
 }
 
+.highlighted-meta-keywords {
+  color: rgb(127, 14, 14);
+  font-weight: bold;
+} 
+
 .keywords__overview-container {
   background-color: #fff;
   padding: 0.3rem;
