@@ -665,6 +665,24 @@ pre {
   font-weight: 500;
 }
 
+.keywords__overview-item__status-container {
+  display: flex;
+  list-style-type: none;
+}
+
+.keywords__overview-item__status-label {
+  display: flex;
+  column-gap: 0.5rem;
+}
+
+.keywords__overview-item__status-label--passed {
+  background-color: ;
+}
+
+.keywords__overview-item__status-label--failed {
+  background-color: ;
+}
+
 .keywords__settings-container {
   background-color: #fff;
   padding: 0.3rem;

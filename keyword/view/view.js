@@ -265,7 +265,14 @@ class KeywordView {
     return keywordViewSection;
   }
 
-  _renderOverviewItem({ title, tooltip, value, iconSvg, warningIconSvg }) {
+  _renderOverviewItem({ 
+    title, 
+    tooltip, 
+    value, 
+    iconSvg, 
+    warningIconSvg,
+    getStatusLabels = () => ''
+  }) {
     const id = title.toLowerCase().replace(/\s+/g, '-');
     return `
       <li class="keywords__overview-item">
@@ -283,6 +290,7 @@ class KeywordView {
                 ${tooltip}
               </span>              
             </div>
+            ${getStatusLabels()}
           </div>
           <div class="keywords__overview-item__body">
             <p class="keywords__overview-item__body__content">
@@ -317,7 +325,7 @@ class KeywordView {
           ${this._renderOverviewItem({
             title: 'Meta Keywords',
             tooltip: `Google no longer uses meta keywords as a ranking factor. However, including them can be useful for compatibility or documentation reasons.`,
-            value: overviewInfo.metaKeywordsTagContent?.trim() ? this.highlightMetaKeywords(overviewInfo) : '', 
+            value: overviewInfo.metaKeywordsTagContent?.trim() ? this._highlightMetaKeywords(overviewInfo) : '', 
             iconSvg: `
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="keywords__overview-icon keywords__icon--small" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25Z" />
@@ -368,7 +376,8 @@ class KeywordView {
                 <path fill-rule="evenodd" d="M3 6.75A.75.75 0 0 1 3.75 6h16.5a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 6.75ZM3 12a.75.75 0 0 1 .75-.75H12a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 12Zm0 5.25a.75.75 0 0 1 .75-.75h16.5a.75.75 0 0 1 0 1.5H3.75a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" />
               </svg>
             `,
-            warningIconSvg: warningIconSvg
+            warningIconSvg: warningIconSvg,
+            getStatusLabels: () => this._getMetaDescriptionStatusLabels(overviewInfo)
           })}
         </ul>
       </div>
@@ -380,7 +389,7 @@ class KeywordView {
     );
   }
 
-  highlightMetaKeywords(overviewInfo) {
+  _highlightMetaKeywords(overviewInfo) {
     const escapedKeywords = Utils.escapeHTML(overviewInfo.metaKeywordsTagContent);
     const metaKeywords = escapedKeywords
       .split(',')
@@ -407,6 +416,61 @@ class KeywordView {
 
     return contentHTML;
   }
+
+  _getMetaDescriptionStatusLabels(overviewInfo) {
+    const metaDescription = overviewInfo.metaDescriptionTagContent?.trim();
+    if (!metaDescription) return '';
+
+    const length = metaDescription.length;
+    const validLength = length >= 70 && length <= 155;
+
+    const escapedKeywords = Utils.escapeHTML(overviewInfo.metaKeywordsTagContent);
+    const metaKeywords = escapedKeywords
+      .split(',')
+      .map(k => k.trim())
+      .filter(k => k.length > 0);
+
+    let metaKeywordsOccurrences = 0;
+    
+    metaKeywords.forEach((k) => {
+      const escapedKeyword = k.replace(/[.*+?^{}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`\\b${escapedKeyword}\\b`, 'i');
+      
+      if (regex.test(metaDescription)) {
+        metaKeywordsOccurrences++;
+      }
+    });
+
+    const statusFailedIcon = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="keywords__icon--small" aria-hidden="true">
+        <path fill-rule="evenodd" d="M5.47 5.47a.75.75 0 0 1 1.06 0L12 10.94l5.47-5.47a.75.75 0 1 1 1.06 1.06L13.06 12l5.47 5.47a.75.75 0 1 1-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 0 1-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+      </svg>`;
+    const statusPassedIcon = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="keywords__icon--small" aria-hidden="true">
+        <path fill-rule="evenodd" d="M19.916 4.626a.75.75 0 0 1 .208 1.04l-9 13.5a.75.75 0 0 1-1.154.114l-6-6a.75.75 0 0 1 1.06-1.06l5.353 5.353 8.493-12.74a.75.75 0 0 1 1.04-.207Z" clip-rule="evenodd" />
+      </svg>
+    `;
+
+    const statusLabelsHTML = `
+      <ul class="keywords__overview-item__status-container">
+        <li class="keywords__overview-item__status-label ${validLength 
+          ? 'keywords__overview-item__status-label--passed status--correct' 
+          : 'keywords__overview-item__status-label--failed status--error'}">
+          ${validLength 
+            ? statusPassedIcon : statusFailedIcon} ${length} characters
+        </li>
+        <li class="keywords__overview-item__status-label ${metaKeywordsOccurrences > 0 
+          ? 'keywords__overview-item__status-label--passed status--correct' 
+          : 'keywords__overview-item__status-label--failed status--error'}">
+          ${metaKeywordsOccurrences > 0 
+            ? statusPassedIcon : statusFailedIcon} ${metaKeywordsOccurrences} meta keywords
+        </li>
+      </ul>
+    `;
+
+    return statusLabelsHTML;
+  }
+
 
   renderKeywordSettings(colorMap) {
     let settingsContainer = this._dashboardBody.querySelector('.keywords__settings-container');
